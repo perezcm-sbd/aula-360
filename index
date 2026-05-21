@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#0f1117"/>
+<title>Aula360 · Flor de Maig</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f1117;--bg2:#161b27;--bg3:#1e2535;--bg4:#252d42;
+  --acc:#4f8ef7;--grn:#22c55e;--red:#ef4444;--amb:#f59e0b;
+  --txt:#e8eaf0;--txt2:#9aa3b8;--txt3:#5a6380;
+}
+html,body{height:100%;font-family:'Sora',sans-serif;background:var(--bg);color:var(--txt)}
+#login-screen{display:flex;align-items:center;justify-content:center;height:100vh;padding:20px}
+.login-card{background:var(--bg2);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:48px 40px;width:100%;max-width:380px;text-align:center}
+.login-logo{font-size:52px;margin-bottom:16px}
+.login-title{font-size:28px;font-weight:600;letter-spacing:-0.5px;margin-bottom:6px}
+.login-sub{color:var(--txt2);font-size:14px;margin-bottom:32px}
+.login-form{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.login-input{background:var(--bg3);border:1px solid rgba(255,255,255,0.08);color:var(--txt);padding:11px 14px;border-radius:10px;font-family:'Sora',sans-serif;font-size:14px;outline:none}
+.login-input:focus{border-color:var(--acc)}
+.btn-entrar{padding:12px;background:var(--acc);color:#fff;border:none;border-radius:10px;font-family:'Sora',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:opacity 0.15s}
+.btn-entrar:hover{opacity:0.88}
+#login-error{display:none;padding:10px 14px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:8px;color:#f87171;font-size:13px;margin-bottom:12px}
+.login-footer{color:var(--txt3);font-size:12px;line-height:1.6}
+.login-footer strong{color:var(--txt2)}
+#app-screen{display:none;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{display:flex;align-items:center;gap:12px;padding:0 20px;height:56px;background:var(--bg2);border-bottom:1px solid rgba(255,255,255,0.06);flex-shrink:0}
+.logo{font-size:18px;font-weight:600;letter-spacing:-0.5px;white-space:nowrap}
+.grup-select{background:var(--bg3);border:1px solid rgba(255,255,255,0.08);color:var(--txt);padding:6px 12px;border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;cursor:pointer;max-width:160px}
+.topbar-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.user-email{font-size:12px;color:var(--txt3);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn-sortir{background:var(--bg3);border:1px solid rgba(255,255,255,0.08);color:var(--txt2);padding:6px 14px;border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;cursor:pointer;white-space:nowrap}
+.btn-sortir:hover{color:var(--txt)}
+.layout{display:flex;flex:1;overflow:hidden}
+.sidebar{width:200px;background:var(--bg2);border-right:1px solid rgba(255,255,255,0.06);padding:10px 8px;display:flex;flex-direction:column;gap:2px;flex-shrink:0;overflow-y:auto}
+.nav-section{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--txt3);padding:12px 12px 4px;margin-top:4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--txt2);transition:all 0.15s;border:none;background:none;width:100%;font-family:'Sora',sans-serif;text-align:left}
+.nav-item i{font-size:17px;width:20px}
+.nav-item:hover{background:var(--bg3);color:var(--txt)}
+.nav-item.active{background:rgba(79,142,247,0.15);color:var(--acc)}
+.main-wrap{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.page-title{font-size:20px;font-weight:600;letter-spacing:-0.5px}
+.page-sub{font-size:13px;color:var(--txt2);margin-top:2px}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.stat-card{background:var(--bg2);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:14px 16px}
+.stat-label{font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
+.stat-val{font-size:28px;font-weight:600;letter-spacing:-1px}
+.stat-val.acc{color:var(--acc)}.stat-val.grn{color:var(--grn)}.stat-val.red{color:var(--red)}.stat-val.amb{color:var(--amb)}
+.stat-delta{font-size:12px;color:var(--txt3);margin-top:4px}
+.card{background:var(--bg2);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:16px}
+.card-title{font-size:14px;font-weight:500;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.card-title span{color:var(--txt2);font-size:12px;font-weight:400}
+table{width:100%;border-collapse:collapse;font-size:13px;color:var(--txt)}
+th{text-align:left;padding:8px 12px;color:var(--txt3);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid rgba(255,255,255,0.06)}
+td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.04)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.02)}
+td.num{color:var(--txt3);font-family:'JetBrains Mono',monospace;font-size:12px}
+.avatar{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;margin-right:8px;vertical-align:middle;flex-shrink:0}
+.av-0{background:rgba(79,142,247,0.2);color:var(--acc)}
+.av-1{background:rgba(34,197,94,0.2);color:var(--grn)}
+.av-2{background:rgba(245,158,11,0.2);color:var(--amb)}
+.av-3{background:rgba(239,68,68,0.2);color:var(--red)}
+.av-4{background:rgba(124,58,237,0.2);color:#a78bfa}
+.av-5{background:rgba(20,184,166,0.2);color:#2dd4bf}
+.nota{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;font-size:13px;font-weight:600;font-family:'JetBrains Mono',monospace;border:none;cursor:pointer;transition:opacity 0.1s}
+.nota:hover{opacity:0.75}
+.nota-empty{background:var(--bg4);color:var(--txt3)}
+.nota-a{background:rgba(34,197,94,0.15);color:var(--grn)}
+.nota-b{background:rgba(79,142,247,0.15);color:var(--acc)}
+.nota-c{background:rgba(245,158,11,0.15);color:var(--amb)}
+.nota-d{background:rgba(239,68,68,0.15);color:var(--red)}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:var(--bg3);border:1px solid rgba(255,255,255,0.08);color:var(--txt2);border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;cursor:pointer;transition:all 0.15s;white-space:nowrap}
+.btn:hover{color:var(--txt)}
+.btn-acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn-acc:hover{opacity:0.88;color:#fff}
+.btn-icon{background:none;border:none;color:var(--txt3);cursor:pointer;padding:4px 8px;border-radius:6px;font-size:16px;transition:color 0.15s}
+.btn-icon:hover{color:var(--red)}
+.btn-estat{display:inline-flex;align-items:center;justify-content:center;padding:5px 14px;border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:opacity 0.1s;min-width:115px;border:1px solid transparent}
+.btn-estat:hover{opacity:0.75}
+.sel{background:var(--bg3);border:1px solid rgba(255,255,255,0.08);color:var(--txt);padding:7px 12px;border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;cursor:pointer}
+.conduct-row{display:flex;align-items:flex-start;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);gap:12px}
+.conduct-row:last-child{border-bottom:none}
+.conduct-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;font-size:12px;white-space:nowrap;flex-shrink:0}
+.tag-pos{background:rgba(34,197,94,0.12);color:#4ade80}
+.tag-neg{background:rgba(239,68,68,0.12);color:#f87171}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.horari-grid{display:grid;grid-template-columns:52px repeat(5,1fr);gap:2px;min-width:500px}
+.h-head{color:var(--txt3);font-size:11px;font-weight:500;padding:6px;text-align:center}
+.h-time{color:var(--txt3);font-size:10px;font-family:'JetBrains Mono',monospace;display:flex;align-items:center;justify-content:center;padding:4px}
+.h-cell{padding:8px;border-radius:6px;font-size:11px;text-align:center;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 0.15s;cursor:pointer}
+.h-cell:hover{opacity:0.75}
+.h-subj{font-weight:600;font-size:12px}
+.h-grp{font-size:10px;opacity:0.7;margin-top:2px}
+.info-banner{background:rgba(79,142,247,0.08);border:1px solid rgba(79,142,247,0.2);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--txt2);display:flex;align-items:center;gap:8px}
+.info-banner i{color:var(--acc);font-size:16px;flex-shrink:0}
+.empty{color:var(--txt3);text-align:center;padding:32px;font-size:13px}
+.empty strong{color:var(--txt2)}
+.check-label{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--txt2)}
+.check-label input{width:16px;height:16px;accent-color:var(--acc);cursor:pointer}
+/* Rúbriques */
+.rubrica-card{background:var(--bg3);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:16px;margin-bottom:12px}
+.rubrica-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px;flex-wrap:wrap}
+.rubrica-nom{font-size:14px;font-weight:600;color:var(--txt)}
+.nivell-badge{padding:4px 8px;border-radius:6px;font-size:11px;font-weight:500;text-align:center}
+.nv-a{background:rgba(34,197,94,0.15);color:#22c55e}
+.nv-b{background:rgba(79,142,247,0.15);color:#4f8ef7}
+.nv-c{background:rgba(245,158,11,0.15);color:#f59e0b}
+.nv-d{background:rgba(239,68,68,0.15);color:#ef4444}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.modal{background:var(--bg2);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:24px;width:100%;max-width:560px;max-height:85vh;overflow-y:auto}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:16px;color:var(--txt)}
+.criteri-aplicar-row{background:var(--bg3);border-radius:10px;padding:12px;margin-bottom:10px}
+.criteri-nom-ap{font-size:13px;font-weight:500;margin-bottom:8px;color:var(--txt)}
+.nivells-selector{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.nv-btn{padding:8px 4px;border-radius:6px;border:1px solid rgba(255,255,255,0.08);background:var(--bg4);color:var(--txt2);font-family:'Sora',sans-serif;font-size:11px;cursor:pointer;text-align:center;transition:all 0.15s;line-height:1.4}
+.nv-btn:hover{border-color:rgba(255,255,255,0.2)}
+.nv-btn.sel-a{background:rgba(34,197,94,0.2);border-color:#22c55e;color:#22c55e}
+.nv-btn.sel-b{background:rgba(79,142,247,0.2);border-color:#4f8ef7;color:#4f8ef7}
+.nv-btn.sel-c{background:rgba(245,158,11,0.2);border-color:#f59e0b;color:#f59e0b}
+.nv-btn.sel-d{background:rgba(239,68,68,0.2);border-color:#ef4444;color:#ef4444}
+/* Config notes */
+.config-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);gap:12px}
+.config-row:last-child{border-bottom:none}
+.config-label{font-size:13px;color:var(--txt);flex:1}
+.config-desc{font-size:11px;color:var(--txt3);margin-top:2px}
+.inp-num{background:var(--bg3);border:1px solid rgba(255,255,255,0.08);color:var(--txt);padding:6px 10px;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:13px;width:70px;text-align:center;outline:none}
+.inp-num:focus{border-color:var(--acc)}
+.toggle-btn{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:var(--bg3);color:var(--txt2);font-family:'Sora',sans-serif;font-size:13px;cursor:pointer;transition:all 0.15s;white-space:nowrap}
+.toggle-btn.on{background:rgba(79,142,247,0.15);border-color:var(--acc);color:var(--acc)}
+@media(max-width:768px){
+  .sidebar{display:none}
+  .user-email{display:none}
+  .two-col{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .topbar{padding:0 12px;gap:8px}
+  .main-wrap{padding:12px}
+  .login-card{padding:32px 20px}
+}
+</style>
+</head>
+<body>
+ 
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">🎓</div>
+    <h1 class="login-title">Aula360</h1>
+    <p class="login-sub">Gestió d'aula · Flor de Maig</p>
+    <div id="login-error"></div>
+    <div class="login-form">
+      <input class="login-input" type="email" id="inp-email" placeholder="Correu (@flordemaig.cat)" autocomplete="email"/>
+      <input class="login-input" type="password" id="inp-pass" placeholder="Contrasenya" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrar()"/>
+      <button class="btn-entrar" onclick="entrar()">Entrar</button>
+    </div>
+    <p class="login-footer">Les dades es desen en aquest navegador.<br/>Accés restringit: <strong>@flordemaig.cat</strong></p>
+  </div>
+</div>
+ 
+<!-- APP -->
+<div id="app-screen">
+  <header class="topbar">
+    <div class="logo">🎓 Aula360</div>
+    <select class="grup-select" id="grup-select" onchange="canviaGrup(this.value)">
+      <option value="">— Cap grup —</option>
+    </select>
+    <div class="topbar-right">
+      <span class="user-email" id="user-email"></span>
+      <button class="btn-sortir" onclick="sortir()">Sortir</button>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="sidebar">
+      <div class="nav-section">General</div>
+      <button class="nav-item active" data-page="resum"          onclick="navega('resum')">          <i class="ti ti-layout-dashboard"></i> Resum</button>
+      <button class="nav-item"        data-page="alumnes"        onclick="navega('alumnes')">        <i class="ti ti-users"></i> Alumnes</button>
+      <div class="nav-section">Seguiment</div>
+      <button class="nav-item"        data-page="qualificacions" onclick="navega('qualificacions')"> <i class="ti ti-clipboard-list"></i> Qualificacions</button>
+      <button class="nav-item"        data-page="assistencia"    onclick="navega('assistencia')">    <i class="ti ti-calendar-check"></i> Assistència</button>
+      <button class="nav-item"        data-page="conducta"       onclick="navega('conducta')">       <i class="ti ti-mood-smile"></i> Conducta</button>
+      <div class="nav-section">Avaluació</div>
+      <button class="nav-item"        data-page="rubriques"      onclick="navega('rubriques')">      <i class="ti ti-list-check"></i> Rúbriques</button>
+      <button class="nav-item"        data-page="confignotes"    onclick="navega('confignotes')">    <i class="ti ti-settings"></i> Config. notes</button>
+      <div class="nav-section">Planificació</div>
+      <button class="nav-item"        data-page="horari"         onclick="navega('horari')">         <i class="ti ti-clock"></i> Horari</button>
+      <div class="nav-section">Informes</div>
+      <button class="nav-item"        data-page="informes"       onclick="navega('informes')">       <i class="ti ti-file-text"></i> Generar informe</button>
+    </nav>
+    <div class="main-wrap" id="main-content"></div>
+  </div>
+</div>
+ 
+<script>
+// ═══ CONSTANTS ═══════════════════════════════════════════
+const DOMINI       = 'flordemaig.cat'
+const ASSIGNATURES = ['Matemàtiques','Llengua catalana','Llengua castellana','Anglès','Ciències Naturals','Ciències Socials','Tecnologia','Música','Ed. Física','Tutoria']
+const DIES         = ['Dilluns','Dimarts','Dimecres','Dijous','Divendres']
+const HORES        = ['8:00','9:00','10:00','11:30','12:30','15:00']
+const COLORS_ASIG  = {
+  'Matemàtiques':      {bg:'rgba(124,58,237,0.14)',txt:'#a78bfa'},
+  'Llengua catalana':  {bg:'rgba(79,142,247,0.14)', txt:'#4f8ef7'},
+  'Llengua castellana':{bg:'rgba(79,142,247,0.14)', txt:'#4f8ef7'},
+  'Anglès':            {bg:'rgba(20,184,166,0.14)', txt:'#2dd4bf'},
+  'Ciències Naturals': {bg:'rgba(34,197,94,0.14)',  txt:'#4ade80'},
+  'Ciències Socials':  {bg:'rgba(245,158,11,0.14)', txt:'#f59e0b'},
+  'Tecnologia':        {bg:'rgba(168,85,247,0.14)', txt:'#c084fc'},
+  'Música':            {bg:'rgba(239,68,68,0.14)',  txt:'#f87171'},
+  'Ed. Física':        {bg:'rgba(6,182,212,0.14)',  txt:'#22d3ee'},
+  'Tutoria':           {bg:'rgba(253,186,116,0.14)',txt:'#fb923c'},
+}
+const NIVELLS_RUBRICA = [
+  {id:'a', nom:'Excel·lent', cls:'nv-a', val:10},
+  {id:'b', nom:'Notable',    cls:'nv-b', val:7.5},
+  {id:'c', nom:'Aprovat',    cls:'nv-c', val:5},
+  {id:'d', nom:'No assolit', cls:'nv-d', val:2.5},
+]
+ 
+// ═══ STORAGE ═════════════════════════════════════════════
+const K = 'a360_'
+function sl(k)   { try{ return JSON.parse(localStorage.getItem(K+k))||null }catch(e){ return null } }
+function ss(k,v) { localStorage.setItem(K+k, JSON.stringify(v)) }
+function sr(k)   { localStorage.removeItem(K+k) }
+ 
+// ═══ ESTAT GLOBAL ════════════════════════════════════════
+let usuari         = null
+let grups          = []
+let grupAct        = null
+let alumnes        = []
+let paginaAct      = 'resum'
+let assignaturaAct = 'Matemàtiques'
+let provesAct      = []
+let notesAct       = {}
+let dataAssist     = new Date().toISOString().split('T')[0]
+let registresAssist   = {}
+let registresConducta = []
+let horariDades       = {}
+let rubriques         = []
+let configNotes       = {tipusMitjana:'simple', notaMinima:false, notaMinimaVal:5, arrodoniment:'decimal1'}
+let informeConfig     = {tipus:'grup', alumneId:null, trimestre:'T2', inclouNotes:true, inclouAssistencia:true, inclouConducta:true}
+let modalRubricaActiva = null
+let modalSeleccions    = {}
+ 
+// ═══ AUTH ════════════════════════════════════════════════
+function entrar() {
+  const email = document.getElementById('inp-email').value.trim()
+  const pass  = document.getElementById('inp-pass').value
+  const err   = document.getElementById('login-error')
+  err.style.display = 'none'
+  if (!email || !pass) { err.textContent='⚠️ Introdueix el correu i la contrasenya.'; err.style.display='block'; return }
+  if (!email.endsWith('@'+DOMINI)) { err.textContent='⚠️ Accés restringit. Necessites un compte @'+DOMINI; err.style.display='block'; return }
+  let usuaris = sl('usuaris') || []
+  let u = usuaris.find(function(x){ return x.email===email })
+  if (!u) { u={id:'u_'+Date.now(),email,pass}; usuaris.push(u); ss('usuaris',usuaris) }
+  else if (u.pass!==pass) { err.textContent='⚠️ Contrasenya incorrecta.'; err.style.display='block'; return }
+  usuari = u; ss('sessio',u.id); iniciarApp()
+}
+ 
+function sortir() {
+  sr('sessio'); usuari=null
+  document.getElementById('app-screen').style.display='none'
+  document.getElementById('login-screen').style.display='flex'
+  document.getElementById('inp-pass').value=''
+}
+ 
+function recuperarSessio() {
+  const uid = sl('sessio'); if (!uid) return false
+  const u = (sl('usuaris')||[]).find(function(x){ return x.id===uid })
+  if (!u) return false
+  usuari=u; return true
+}
+ 
+function iniciarApp() {
+  document.getElementById('login-screen').style.display='none'
+  document.getElementById('app-screen').style.display='flex'
+  document.getElementById('user-email').textContent=usuari.email
+  grups = sl('grups')||[]
+  configNotes = Object.assign({tipusMitjana:'simple',notaMinima:false,notaMinimaVal:5,arrodoniment:'decimal1'}, sl('confignotes')||{})
+  rubriques   = sl('rubriques')||[]
+  const sel = document.getElementById('grup-select')
+  if (grups.length===0) {
+    sel.innerHTML='<option value="">— Crea un grup primer —</option>'
+  } else {
+    sel.innerHTML=grups.map(function(g){ return '<option value="'+g.id+'">'+g.nom+'</option>' }).join('')
+    grupAct=grups[0]; sel.value=grupAct.id
+    alumnes=sl('alumnes_'+grupAct.id)||[]
+    registresAssist=sl('assist_'+grupAct.id+'_'+dataAssist)||{}
+    alumnes.forEach(function(a){ if(!registresAssist[a.id]) registresAssist[a.id]='present' })
+    registresConducta=sl('conducta_'+grupAct.id)||[]
+    provesAct=sl('proves_'+grupAct.id+'_'+assignaturaAct)||[]
+    notesAct=sl('notes_'+grupAct.id+'_'+assignaturaAct)||{}
+  }
+  horariDades=sl('horari_'+usuari.id)||{}
+  navega('resum')
+}
+ 
+// ═══ GRUPS ═══════════════════════════════════════════════
+function canviaGrup(id) {
+  grupAct=grups.find(function(g){ return g.id===id })||null
+  if (!grupAct) return
+  alumnes=sl('alumnes_'+grupAct.id)||[]
+  registresAssist=sl('assist_'+grupAct.id+'_'+dataAssist)||{}
+  alumnes.forEach(function(a){ if(!registresAssist[a.id]) registresAssist[a.id]='present' })
+  registresConducta=sl('conducta_'+grupAct.id)||[]
+  notesAct=sl('notes_'+grupAct.id+'_'+assignaturaAct)||{}
+  provesAct=sl('proves_'+grupAct.id+'_'+assignaturaAct)||[]
+  renderPagina(paginaAct)
+}
+ 
+function nouGrup() {
+  const nom=prompt('Nom del grup (ex: 1r ESO A):'); if (!nom||!nom.trim()) return
+  const g={id:'g_'+Date.now(),nom:nom.trim()}
+  grups.push(g); ss('grups',grups)
+  const sel=document.getElementById('grup-select')
+  if (sel.options[0]&&sel.options[0].value==='') sel.remove(0)
+  const opt=document.createElement('option'); opt.value=g.id; opt.textContent=g.nom
+  sel.appendChild(opt); sel.value=g.id
+  grupAct=g; alumnes=[]; registresAssist={}; registresConducta=[]
+  renderPagina(paginaAct)
+}
+ 
+function eliminarGrup() {
+  if (!grupAct||!confirm('Eliminar el grup "'+grupAct.nom+'" i tots els seus alumnes?')) return
+  grups=grups.filter(function(g){ return g.id!==grupAct.id }); ss('grups',grups)
+  sr('alumnes_'+grupAct.id)
+  const sel=document.getElementById('grup-select')
+  for (var i=sel.options.length-1;i>=0;i--) if (sel.options[i].value===grupAct.id) sel.remove(i)
+  grupAct=grups[0]||null
+  alumnes=grupAct?sl('alumnes_'+grupAct.id)||[]:[]
+  if (grupAct) sel.value=grupAct.id
+  else sel.innerHTML='<option value="">— Crea un grup primer —</option>'
+  renderPagina(paginaAct)
+}
+ 
+// ═══ ALUMNES ═════════════════════════════════════════════
+function afegirAlumne() {
+  if (!grupAct) return alert('Primer crea un grup.')
+  const nom=prompt('Nom:'); if (!nom||!nom.trim()) return
+  const cognom=prompt('Cognom:'); if (!cognom||!cognom.trim()) return
+  const naix=prompt('Data de naixement (DD/MM/AAAA):')||''
+  const a={id:'a_'+Date.now(),nom:nom.trim(),cognom:cognom.trim(),naix}
+  alumnes.push(a)
+  alumnes.sort(function(x,y){ return x.cognom.localeCompare(y.cognom) })
+  ss('alumnes_'+grupAct.id,alumnes)
+  renderPagina('alumnes')
+}
+ 
+function eliminarAlumne(id) {
+  if (!confirm('Eliminar aquest alumne?')) return
+  alumnes=alumnes.filter(function(a){ return a.id!==id })
+  ss('alumnes_'+grupAct.id,alumnes); renderPagina('alumnes')
+}
+ 
+// ═══ QUALIFICACIONS ══════════════════════════════════════
+function canviaAssignatura(val) {
+  assignaturaAct=val
+  notesAct=sl('notes_'+grupAct.id+'_'+assignaturaAct)||{}
+  provesAct=sl('proves_'+grupAct.id+'_'+assignaturaAct)||[]
+  renderPagina('qualificacions')
+}
+ 
+function novaProva() {
+  if (!grupAct) return
+  const nom=prompt('Nom de la prova (ex: Examen T1):'); if (!nom||!nom.trim()) return
+  const p={id:'p_'+Date.now(),nom:nom.trim(),pes:1,teMinima:false}
+  provesAct.push(p); ss('proves_'+grupAct.id+'_'+assignaturaAct,provesAct)
+  renderPagina('qualificacions')
+}
+ 
+function eliminarProva(pid) {
+  if (!confirm('Eliminar aquesta prova i les seves notes?')) return
+  provesAct=provesAct.filter(function(p){ return p.id!==pid })
+  alumnes.forEach(function(a){ delete notesAct[a.id+'_'+pid] })
+  ss('proves_'+grupAct.id+'_'+assignaturaAct,provesAct)
+  ss('notes_'+grupAct.id+'_'+assignaturaAct,notesAct)
+  renderPagina('qualificacions')
+}
+ 
+function editarNota(alumneId, provaId, provaNom, actual) {
+  const nova=prompt('Nota de '+provaNom+' (0-10):', actual!==null&&actual!==undefined?actual:'')
+  if (nova===null) return
+  if (nova.trim()==='') { delete notesAct[alumneId+'_'+provaId]; ss('notes_'+grupAct.id+'_'+assignaturaAct,notesAct); renderPagina('qualificacions'); return }
+  const n=parseFloat(nova.replace(',','.'))
+  if (isNaN(n)||n<0||n>10) { alert('Introdueix una nota entre 0 i 10.'); return }
+  notesAct[alumneId+'_'+provaId]=Math.round(n*100)/100
+  ss('notes_'+grupAct.id+'_'+assignaturaAct,notesAct)
+  renderPagina('qualificacions')
+}
+ 
+// ═══ CÀLCUL DE NOTES ════════════════════════════════════
+function calcMitjana(vals, proves) {
+  var parells = []
+  for (var i=0;i<proves.length;i++) {
+    if (vals[i]!==undefined && vals[i]!==null && vals[i]!=='') {
+      parells.push({p:proves[i], n:vals[i]})
+    }
+  }
+  if (!parells.length) return null
+ 
+  // Nota mínima obligatòria
+  if (configNotes.notaMinima) {
+    for (var j=0;j<parells.length;j++) {
+      if (parells[j].p.teMinima && parells[j].n < configNotes.notaMinimaVal) {
+        return Math.round(parells[j].n*10)/10
+      }
+    }
+  }
+ 
+  var result
+  if (configNotes.tipusMitjana==='ponderada') {
+    var totalPes=0, sumaP=0
+    for (var k=0;k<parells.length;k++) {
+      var pes=parseFloat(parells[k].p.pes)||1
+      totalPes+=pes; sumaP+=parells[k].n*pes
+    }
+    result = sumaP/totalPes
+  } else {
+    var suma=0
+    for (var m=0;m<parells.length;m++) suma+=parells[m].n
+    result = suma/parells.length
+  }
+ 
+  if (configNotes.arrodoniment==='enter')    return Math.round(result)
+  if (configNotes.arrodoniment==='mig')      return Math.round(result*2)/2
+  return Math.round(result*10)/10
+}
+ 
+// ═══ ASSISTÈNCIA ══════════════════════════════════════════
+function canviaData(val) {
+  dataAssist=val
+  registresAssist=sl('assist_'+grupAct.id+'_'+dataAssist)||{}
+  alumnes.forEach(function(a){ if(!registresAssist[a.id]) registresAssist[a.id]='present' })
+  renderPagina('assistencia')
+}
+ 
+function toggleEstat(alumneId) {
+  var ordre=['present','absent','retard','justificat']
+  var act=registresAssist[alumneId]||'present'
+  registresAssist[alumneId]=ordre[(ordre.indexOf(act)+1)%ordre.length]
+  ss('assist_'+grupAct.id+'_'+dataAssist,registresAssist)
+  renderPagina('assistencia')
+}
+ 
+// ═══ CONDUCTA ════════════════════════════════════════════
+function nouRegistreConducta() {
+  if (!grupAct||alumnes.length===0) return alert('Primer afegeix alumnes al grup.')
+  var opcions=alumnes.map(function(a,i){ return (i+1)+'. '+a.nom+' '+a.cognom }).join('\n')
+  var idx=parseInt(prompt('Selecciona alumne (número):\n'+opcions))-1
+  if (isNaN(idx)||idx<0||idx>=alumnes.length) return
+  var alumne=alumnes[idx]
+  var tipus=confirm('És un registre POSITIU?\n(Cancel·la per registre negatiu)')?'positiu':'negatiu'
+  var descripcio=prompt('Descripció:'); if (!descripcio||!descripcio.trim()) return
+  var r={id:'c_'+Date.now(),alumneId:alumne.id,alumneNom:alumne.nom+' '+alumne.cognom,tipus,descripcio:descripcio.trim(),data:new Date().toLocaleDateString('ca-ES')}
+  registresConducta.unshift(r); ss('conducta_'+grupAct.id,registresConducta)
+  renderPagina('conducta')
+}
+ 
+function eliminarConducta(id) {
+  if (!confirm('Eliminar aquest registre?')) return
+  registresConducta=registresConducta.filter(function(r){ return r.id!==id })
+  ss('conducta_'+grupAct.id,registresConducta); renderPagina('conducta')
+}
+ 
+// ═══ HORARI ══════════════════════════════════════════════
+function editarCella(dia, hora) {
+  var key=dia+'_'+hora, act=horariDades[key]
+  var assignatura=prompt('Assignatura (buit per esborrar):',act?act.assignatura:'')
+  if (assignatura===null) return
+  if (!assignatura.trim()) { delete horariDades[key] }
+  else {
+    var grup=prompt('Grup (ex: 1r ESO A):',act?act.grup:'')
+    if (grup===null) return
+    horariDades[key]={assignatura:assignatura.trim(),grup:grup.trim()}
+  }
+  ss('horari_'+usuari.id,horariDades); renderPagina('horari')
+}
+ 
+// ═══ RÚBRIQUES ═══════════════════════════════════════════
+function novaRubrica() {
+  var nom=prompt('Nom de la rúbrica (ex: Presentació oral):')
+  if (!nom||!nom.trim()) return
+  var r={id:'r_'+Date.now(),nom:nom.trim(),criteris:[]}
+  rubriques.push(r); ss('rubriques',rubriques); renderPagina('rubriques')
+}
+ 
+function afegirCriteri(rubricaId) {
+  var nom=prompt('Nom del criteri (ex: Claredat expositiva):')
+  if (!nom||!nom.trim()) return
+  var r=rubriques.find(function(x){ return x.id===rubricaId }); if (!r) return
+  var nivells={}
+  for (var i=0;i<NIVELLS_RUBRICA.length;i++) {
+    var nv=NIVELLS_RUBRICA[i]
+    var desc=prompt('Descripció "'+nv.nom+'" ('+nv.val+' pts) — buit per ometre:')||''
+    nivells[nv.id]=desc
+  }
+  r.criteris.push({id:'cr_'+Date.now(),nom:nom.trim(),nivells})
+  ss('rubriques',rubriques); renderPagina('rubriques')
+}
+ 
+function eliminarRubrica(id) {
+  if (!confirm('Eliminar aquesta rúbrica?')) return
+  rubriques=rubriques.filter(function(r){ return r.id!==id })
+  ss('rubriques',rubriques); renderPagina('rubriques')
+}
+ 
+function eliminarCriteri(rubricaId, criteriId) {
+  var r=rubriques.find(function(x){ return x.id===rubricaId }); if (!r) return
+  r.criteris=r.criteris.filter(function(c){ return c.id!==criteriId })
+  ss('rubriques',rubriques); renderPagina('rubriques')
+}
+ 
+function aplicarRubrica(rubricaId) {
+  if (!grupAct||alumnes.length===0) return alert('Primer selecciona un grup amb alumnes.')
+  var r=rubriques.find(function(x){ return x.id===rubricaId })
+  if (!r||!r.criteris.length) return alert('Aquesta rúbrica no té criteris. Afegeix-ne primer.')
+  modalRubricaActiva=r; modalSeleccions={}
+  r.criteris.forEach(function(c){ modalSeleccions[c.id]=null })
+  renderModal()
+}
+ 
+function calcNotaRubrica() {
+  var r=modalRubricaActiva; if (!r) return null
+  var sels=[]
+  for (var cid in modalSeleccions) { if (modalSeleccions[cid]!==null) sels.push(modalSeleccions[cid]) }
+  if (!sels.length) return null
+  var suma=0
+  for (var i=0;i<sels.length;i++) {
+    var nv=NIVELLS_RUBRICA.find(function(n){ return n.id===sels[i] })
+    suma+=nv?nv.val:0
+  }
+  return Math.round((suma/r.criteris.length)*10)/10
+}
+ 
+function selNivell(criteriId, nivellId) {
+  modalSeleccions[criteriId] = modalSeleccions[criteriId]===nivellId ? null : nivellId
+  renderModal()
+}
+ 
+function tancarModal() {
+  var el=document.getElementById('modal-rubrica'); if (el) el.remove()
+  modalRubricaActiva=null
+}
+ 
+function guardarNotaRubrica() {
+  var alumneId=document.getElementById('modal-alumne-sel').value
+  var provaId=document.getElementById('modal-prova-sel').value
+  var nota=calcNotaRubrica()
+  if (!alumneId) return alert('Selecciona un alumne.')
+  if (!provaId)  return alert('Selecciona una prova.')
+  if (nota===null) return alert('Selecciona almenys un nivell per criteri.')
+  if (provaId==='__nova__') {
+    var nom=prompt('Nom de la nova prova:')
+    if (!nom||!nom.trim()) return
+    var p={id:'p_'+Date.now(),nom:nom.trim(),pes:1,teMinima:false}
+    provesAct.push(p); ss('proves_'+grupAct.id+'_'+assignaturaAct,provesAct)
+    provaId=p.id
+  }
+  notesAct[alumneId+'_'+provaId]=nota
+  ss('notes_'+grupAct.id+'_'+assignaturaAct,notesAct)
+  tancarModal()
+  alert('Nota '+nota.toFixed(1)+' guardada correctament a '+assignaturaAct+'!')
+}
+ 
+function renderModal() {
+  var el=document.getElementById('modal-rubrica'); if (el) el.remove()
+  var r=modalRubricaActiva; if (!r) return
+  var nota=calcNotaRubrica()
+  var notaColor=nota===null?'var(--txt3)':nota>=9?'#22c55e':nota>=7?'#4f8ef7':nota>=5?'#f59e0b':'#ef4444'
+  var notaText=nota!==null?nota.toFixed(1):'—'
+ 
+  var criterisHtml=''
+  for (var ci=0;ci<r.criteris.length;ci++) {
+    var c=r.criteris[ci]
+    var nvHtml=''
+    for (var ni=0;ni<NIVELLS_RUBRICA.length;ni++) {
+      var nv=NIVELLS_RUBRICA[ni]
+      var sel=modalSeleccions[c.id]===nv.id
+      var desc=c.nivells[nv.id]?('<br><span style="font-size:10px;opacity:0.6">'+c.nivells[nv.id]+'</span>'):'';
+      nvHtml+='<button class="nv-btn '+(sel?'sel-'+nv.id:'')+'" onclick="selNivell(\''+c.id+'\',\''+nv.id+'\')">'
+        +nv.nom+' ('+nv.val+')'+desc+'</button>'
+    }
+    criterisHtml+='<div class="criteri-aplicar-row"><div class="criteri-nom-ap">'+c.nom+'</div>'
+      +'<div class="nivells-selector">'+nvHtml+'</div></div>'
+  }
+ 
+  var provesOpts='<option value="">— Prova —</option>'
+  for (var pi=0;pi<provesAct.length;pi++) {
+    provesOpts+='<option value="'+provesAct[pi].id+'">'+provesAct[pi].nom+'</option>'
+  }
+  provesOpts+='<option value="__nova__">+ Nova prova...</option>'
+ 
+  var alumnesOpts='<option value="">— Alumne —</option>'
+  for (var ai=0;ai<alumnes.length;ai++) {
+    alumnesOpts+='<option value="'+alumnes[ai].id+'">'+alumnes[ai].nom+' '+alumnes[ai].cognom+'</option>'
+  }
+ 
+  var html='<div class="modal-overlay" id="modal-rubrica" onclick="if(event.target===this)tancarModal()">'
+    +'<div class="modal">'
+    +'<div class="modal-title">Aplicar: '+r.nom+'</div>'
+    +criterisHtml
+    +'<div style="margin-top:14px;padding:12px;background:var(--bg3);border-radius:10px;display:flex;align-items:center;justify-content:space-between">'
+    +'<span style="font-size:13px;color:var(--txt2)">Nota calculada:</span>'
+    +'<span style="font-size:26px;font-weight:600;color:'+notaColor+'">'+notaText+'</span>'
+    +'</div>'
+    +'<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;justify-content:space-between">'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+    +'<select class="sel" id="modal-alumne-sel">'+alumnesOpts+'</select>'
+    +'<select class="sel" id="modal-prova-sel">'+provesOpts+'</select>'
+    +'</div>'
+    +'<div style="display:flex;gap:8px">'
+    +'<button class="btn" onclick="tancarModal()">Cancel·lar</button>'
+    +'<button class="btn btn-acc" onclick="guardarNotaRubrica()"><i class="ti ti-check"></i> Guardar nota</button>'
+    +'</div></div></div></div>'
+ 
+  document.body.insertAdjacentHTML('beforeend', html)
+}
+ 
+// ═══ CONFIG NOTES ═════════════════════════════════════════
+function setConfigNotes(camp, val) {
+  configNotes[camp]=val; ss('confignotes',configNotes); renderPagina('confignotes')
+}
+ 
+function setPesProva(provaId, val) {
+  var p=provesAct.find(function(x){ return x.id===provaId })
+  if (p) { p.pes=parseFloat(val)||1; ss('proves_'+grupAct.id+'_'+assignaturaAct,provesAct) }
+}
+ 
+function setNotaMinimaProva(provaId, activa) {
+  var p=provesAct.find(function(x){ return x.id===provaId })
+  if (p) { p.teMinima=activa; ss('proves_'+grupAct.id+'_'+assignaturaAct,provesAct) }
+}
+ 
+// ═══ INFORMES CONFIG ══════════════════════════════════════
+function selTipus(v) { informeConfig.tipus=v; renderPagina('informes') }
+ 
+// ═══ NAVEGACIÓ ═══════════════════════════════════════════
+function navega(id) {
+  paginaAct=id
+  document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.remove('active') })
+  document.querySelectorAll('.nav-item[data-page="'+id+'"]').forEach(function(n){ n.classList.add('active') })
+  if (grupAct) {
+    if (id==='qualificacions') { notesAct=sl('notes_'+grupAct.id+'_'+assignaturaAct)||{}; provesAct=sl('proves_'+grupAct.id+'_'+assignaturaAct)||[] }
+    if (id==='assistencia')    { registresAssist=sl('assist_'+grupAct.id+'_'+dataAssist)||{}; alumnes.forEach(function(a){ if(!registresAssist[a.id]) registresAssist[a.id]='present' }) }
+    if (id==='conducta')       { registresConducta=sl('conducta_'+grupAct.id)||[] }
+    if (id==='confignotes')    { notesAct=sl('notes_'+grupAct.id+'_'+assignaturaAct)||{}; provesAct=sl('proves_'+grupAct.id+'_'+assignaturaAct)||[] }
+  }
+  if (id==='horari')    horariDades=sl('horari_'+usuari.id)||{}
+  if (id==='rubriques') rubriques=sl('rubriques')||[]
+  renderPagina(id)
+}
+ 
+// ═══ HELPERS ═════════════════════════════════════════════
+function av(nom, cognom) {
+  var idx=((nom||'A').charCodeAt(0)+((cognom||'').charCodeAt(0)||0))%6
+  return '<span class="avatar av-'+idx+'">'+(nom||'?')[0]+((cognom||'')[0]||'')+'</span>'
+}
+function notaClass(n) {
+  if (n===undefined||n===null||n==='') return 'nota nota-empty'
+  if (n>=9) return 'nota nota-a'; if (n>=7) return 'nota nota-b'
+  if (n>=5) return 'nota nota-c'; return 'nota nota-d'
+}
+function fmtN(n) {
+  if (n===undefined||n===null||n==='') return '—'
+  return Number.isInteger(n)?String(n):n.toFixed(1).replace('.',',')
+}
+function mit(vals) {
+  var v=vals.filter(function(x){ return x!==undefined&&x!==null&&x!=='' })
+  if (!v.length) return null
+  return v.reduce(function(a,b){ return a+b },0)/v.length
+}
+ 
+// ═══ RENDER PÀGINES ══════════════════════════════════════
+function renderPagina(id) {
+  var main=document.getElementById('main-content')
+  var gNom=grupAct?grupAct.nom:'—'
+ 
+  // ── RESUM ──
+  if (id==='resum') {
+    var total=alumnes.length
+    var presents=Object.values(registresAssist).filter(function(e){ return e==='present' }).length
+    var absents=Object.values(registresAssist).filter(function(e){ return e==='absent' }).length
+    var pct=total?Math.round(presents/total*100):100
+    var dataFmt=new Date().toLocaleDateString('ca-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
+    var E={present:{c:'#22c55e',t:'Present'},absent:{c:'#ef4444',t:'Absent'},retard:{c:'#f59e0b',t:'Retard'},justificat:{c:'#4f8ef7',t:'Justificat'}}
+    var filesHTML=alumnes.slice(0,10).map(function(a,i){
+      var e=registresAssist[a.id]||'present', ev=E[e]
+      return '<tr><td class="num">'+String(i+1).padStart(2,'0')+'</td><td>'+av(a.nom,a.cognom)+' '+a.nom+' '+a.cognom+'</td>'
+        +'<td><span class="badge" style="background:'+ev.c+'20;color:'+ev.c+';border:1px solid '+ev.c+'30">'+ev.t+'</span></td></tr>'
+    }).join('')
+    main.innerHTML='<div class="page-header"><div><h1 class="page-title">Bon dia! 👋</h1>'
+      +'<p class="page-sub">'+dataFmt.charAt(0).toUpperCase()+dataFmt.slice(1)+' · '+gNom+'</p></div></div>'
+      +'<div class="info-banner"><i class="ti ti-device-floppy"></i> Les dades es desen automàticament en aquest navegador.</div>'
+      +'<div class="stats-row">'
+      +'<div class="stat-card"><div class="stat-label">Alumnes</div><div class="stat-val acc">'+total+'</div><div class="stat-delta">al grup '+gNom+'</div></div>'
+      +'<div class="stat-card"><div class="stat-label">Assistència avui</div><div class="stat-val '+(pct>=95?'grn':pct>=85?'amb':'red')+'">'+pct+'%</div><div class="stat-delta">'+presents+' presents'+(absents?' · '+absents+' absent(s)':'')+'</div></div>'
+      +'<div class="stat-card"><div class="stat-label">Grups</div><div class="stat-val acc">'+grups.length+'</div><div class="stat-delta">configurats</div></div>'
+      +'<div class="stat-card"><div class="stat-label">Incidències</div><div class="stat-val amb">'+registresConducta.filter(function(r){ return r.tipus==='negatiu' }).length+'</div><div class="stat-delta">registres negatius</div></div>'
+      +'</div>'
+      +'<div class="card"><div class="card-title">Alumnes del grup <span>'+gNom+'</span></div>'
+      +(alumnes.length===0?'<p class="empty">No hi ha alumnes. Ves a <strong>Alumnes</strong>.</p>'
+        :'<table><thead><tr><th>#</th><th>Nom</th><th>Assistència avui</th></tr></thead><tbody>'+filesHTML+'</tbody></table>')
+      +'</div>'
+  }
+ 
+  // ── ALUMNES ──
+  else if (id==='alumnes') {
+    var files=alumnes.map(function(a,i){
+      return '<tr><td class="num">'+String(i+1).padStart(2,'0')+'</td><td>'+av(a.nom,a.cognom)+' '+a.nom+' '+a.cognom+'</td>'
+        +'<td style="color:var(--txt2)">'+(a.naix||'—')+'</td>'
+        +'<td><button class="btn-icon" onclick="eliminarAlumne(\''+a.id+'\')" title="Eliminar"><i class="ti ti-trash"></i></button></td></tr>'
+    }).join('')
+    main.innerHTML='<div class="page-header"><div><h1 class="page-title">Alumnes</h1><p class="page-sub">'+alumnes.length+' alumnes · '+gNom+'</p></div>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+      +'<button class="btn btn-acc" onclick="afegirAlumne()"><i class="ti ti-user-plus"></i> Nou alumne</button>'
+      +'<button class="btn" onclick="nouGrup()"><i class="ti ti-folder-plus"></i> Nou grup</button>'
+      +(grups.length>0?'<button class="btn" onclick="eliminarGrup()" style="color:var(--red)"><i class="ti ti-folder-minus"></i> Eliminar grup</button>':'')
+      +'</div></div>'
+      +'<div class="card">'
+      +(alumnes.length===0?'<p class="empty">No hi ha alumnes.<br>Afegeix-ne amb <strong>Nou alumne</strong>.</p>'
+        :'<table><thead><tr><th>#</th><th>Nom complet</th><th>Data naix.</th><th></th></tr></thead><tbody>'+files+'</tbody></table>')
+      +'</div>'
+  }
+ 
+  // ── QUALIFICACIONS ──
+  else if (id==='qualificacions') {
+    var asigOpts=ASSIGNATURES.map(function(a){ return '<option '+(a===assignaturaAct?'selected':'')+'>'+a+'</option>' }).join('')
+    var taula=''
+    if (alumnes.length===0) { taula='<p class="empty">No hi ha alumnes. Ves a <strong>Alumnes</strong>.</p>' }
+    else if (provesAct.length===0) { taula='<p class="empty">Crea una prova amb <strong>Nova prova</strong>.<br>Fes clic a cada casella per introduir les notes.</p>' }
+    else {
+      var ths=provesAct.map(function(p){
+        return '<th style="text-align:center">'+p.nom
+          +(configNotes.tipusMitjana==='ponderada'?'<br><span style="font-size:10px;color:var(--acc)">pes:'+( p.pes||1)+'</span>':'')
+          +' <button class="btn-icon" onclick="eliminarProva(\''+p.id+'\')" style="font-size:11px;padding:1px 4px"><i class="ti ti-x"></i></button></th>'
+      }).join('')
+      var trs=alumnes.map(function(a){
+        var vals=provesAct.map(function(p){ return notesAct[a.id+'_'+p.id] })
+        var m=calcMitjana(vals,provesAct)
+        var tds=provesAct.map(function(p,i){
+          var n=vals[i]
+          return '<td style="text-align:center"><button class="'+notaClass(n)+'" onclick="editarNota(\''+a.id+'\',\''+p.id+'\',\''+p.nom+'\','+(n!==undefined&&n!==null?n:'null')+')">'+fmtN(n)+'</button></td>'
+        }).join('')
+        return '<tr><td>'+av(a.nom,a.cognom)+' '+a.nom+' '+a.cognom+'</td>'+tds+'<td style="text-align:center"><span class="'+notaClass(m)+'">'+fmtN(m)+'</span></td></tr>'
+      }).join('')
+      taula='<table><thead><tr><th>Alumne</th>'+ths+'<th style="text-align:center">Mitjana</th></tr></thead><tbody>'+trs+'</tbody></table>'
+    }
+    main.innerHTML='<div class="page-header"><div><h1 class="page-title">Qualificacions</h1><p class="page-sub">'+assignaturaAct+' · '+gNom+'</p></div>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
+      +'<select class="sel" onchange="canviaAssignatura(this.value)">'+asigOpts+'</select>'
+      +'<button class="btn btn-acc" onclick="novaProva()"><i class="ti ti-plus"></i> Nova prova</button>'
+      +'</div></div>'
+      +'<div class="card" style="overflow-x:auto">'+taula+'</div>'
+  }
+ 
+  // ── ASSISTÈNCIA ──
+  else if (id==='assistencia') {
+    var EA={present:{c:'#22c55e',t:'Present',l:'P'},absent:{c:'#ef4444',t:'Absent',l:'A'},retard:{c:'#f59e0b',t:'Retard',l:'R'},justificat:{c:'#4f8ef7',t:'Justificat',l:'J'}}
+    var totals={}; Object.values(registresAssist).forEach(function(e){ totals[e]=(totals[e]||0)+1 })
+    var statsHTML=Object.entries(EA).map(function(entry){
+      return '<div class="stat-card"><div class="stat-label">'+entry[1].t+'</div><div class="stat-val" style="color:'+entry[1].c+'">'+(totals[entry[0]]||0)+'</div></div>'
+    }).join('')
+    var filesA=alumnes.map(function(a,i){
+      var e=registresAssist[a.id]||'present', ev=EA[e]
+      return '<tr><td class="num">'+String(i+1).padStart(2,'0')+'</td><td>'+av(a.nom,a.cognom)+' '+a.nom+' '+a.cognom+'</td>'
+        +'<td><button onclick="toggleEstat(\''+a.id+'\')" class="btn-estat" style="background:'+ev.c+'18;color:'+ev.c+';border-color:'+ev.c+'35">'+ev.l+' — '+ev.t+'</button></td></tr>'
+    }).join('')
+    main.innerHTML='<div class="page-header"><div><h1 class="page-title">Assistència</h1><p class="page-sub">Fes clic a l\'estat per canviar-lo · '+gNom+'</p></div>'
+      +'<input type="date" class="sel" value="'+dataAssist+'" onchange="canviaData(this.value)"/></div>'
+      +'<div class="stats-row">'+statsHTML+'</div>'
+      +'<div class="card">'
+      +(alumnes.length===0?'<p class="empty">No hi ha alumnes.</p>'
+        :'<table><thead><tr><th>#</th><th>Alumne</th><th>Estat (clic per canviar)</th></tr></thead><tbody>'+filesA+'</tbody></table>')
+      +'</div>'
+  }
+ 
+  // ── CONDUCTA ──
+  else if (id==='conducta') {
+    var registresHTML=registresConducta.slice(0,20).map(function(r){
+      return '<div class="conduct-row">'
+        +'<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">'+av(r.alumneNom&&r.alumneNom.split(' ')[0]||'?',r.alumneNom&&r.alumneNom.split(' ')[1]||'')+' '+r.alumneNom+'</div>'
+        +'<div style="font-size:12px;color:var(--txt3);margin-top:2px;margin-left:36px">'+r.descripcio+'</div>'
+        +'<div style="font-size:11px;color:var(--txt3);margin-left:36px">'+r.data+'</div></div>'
+        +'<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">'
+        +'<span class="conduct-tag '+(r.tipus==='positiu'?'tag-pos':'tag-neg')+'"><i class="ti '+(r.tipus==='positiu'?'ti-star':'ti-alert-triangle')+'" style="font-size:12px"></i> '+(r.tipus==='positiu'?'Positiu':'Negatiu')+'</span>'
+        +'<button class="btn-icon" onclick="eliminarConducta(\''+r.id+'\')"><i class="ti ti-trash"></i></button>'
+        +'</div></div>'
+    }).join('')
+    var balancHTML=alumnes.map(function(a){
+      var pos=registresConducta.filter(function(r){ return r.alumneId===a.id&&r.tipus==='positiu' }).length
+      var neg=registresConducta.filter(function(r){ return r.alumneId===a.id&&r.tipus==='negatiu' }).length
+      var tot=pos-neg
+      return '<tr><td>'+av(a.nom,a.cognom)+' '+a.nom+' '+a.cognom+'</td>'
+        +'<td style="color:#22c55e;font-weight:500">+'+pos+'</td>'
+        +'<td style="color:#ef4444;font-weight:500">−'+neg+'</td>'
+        +'<td style="font-weight:600;color:'+(tot>0?'#22c55e':tot<0?'#ef4444':'var(--txt2)')+'">'+( tot>0?'+':'')+tot+'</td></tr>'
+    }).join('')
+    main.innerHTML='<div class="page-header"><div><h1 class="page-title">Conducta</h1><p class="page-sub">Registre de comportament · '+gNom+'</p></div>'
+      +'<button class="btn btn-acc" onclick="nouRegistreConducta()"><i class="ti ti-plus"></i> Nou registre</button></div>'
+      +'<div class="two-col">'
+      +'<div class="card"><div class="card-title">Registres recents</div>'
+      +(registresConducta.length===0?'<p class="empty">Encara no hi ha registres.</p>':registresHTML)+'</div>'
+      +'<div class="card"><div class="card-title">Balanç per alumne</div>'
+      +(alumnes.length===0?'<p class="empty">No hi ha alumnes.</p>'
+        :'<table><thead><tr><th>Alumne</th><th>+</th><th>−</th><th>Total</th></tr></thead><tbody>'+balancHTML+'</tbody></table>')
+      +'</div></div>'
+  }
+ 
+  // ── HORARI ──
+  else if (id==='horari') {
+    var horesHTML=HORES.map(function(hora){
+      var celles=DIES.map(function(dia){
+        var key=dia+'_'+hora, cel=horariDades[key]
+        var col=cel?(COLORS_ASIG[cel.assignatura]||{bg:'rgba(79,142,247,0.14)',txt:'#4f8ef7'}):null
+        return '<div class="h-cell" onclick="editarCella(\''+dia+'\',\''+hora+'\')" style="background:'+(col?col.bg:'var(--bg3)')+'">'+
+          (cel?'<div class="h-subj" style="color:'+col.txt+'">'+cel.assignatura+'</div><div class="h-grp" style="color:'+col.txt+'">'+cel.grup+'</div>'
+              :'<div style="font-size:20px;opacity:0.12">+</div>')+'</div>'
+      }).join('')
+      return '<div class="h-time">'+hora+'</div>'+celles
+    }).join('')
+    main.innerHTML='<div class="page-header"><div><h1 class="page-title">Horari</h1><p class="page-sub">Fes clic a una cel·la per editar</p></div></div>'
+      +'<div class="card" style="overflow-x:auto"><div class="horari-grid">'
+      +'<div class="h-head"></div>'+DIES.map(function(d){ return '<div class="h-head">'+d+'</div>' }).join('')
+      +horesHTML+'</div></div>'
+  }
+ 
+  // ── RÚBRIQUES ──
+  else if (id==='rubriques') {
+    var rubHTML=rubriques.map(function(r){
+      var caps='<div style="display:grid;grid-template-columns:160px repeat(4,1fr) 36px;gap:8px;margin-bottom:8px;align-items:center">'
+        +'<div style="font-size:11px;color:var(--txt3)">Criteri</div>'
+        +NIVELLS_RUBRICA.map(function(nv){ return '<div style="text-align:center"><span class="nivell-badge '+nv.cls+'">'+nv.nom+'<br>('+nv.val+')</span></div>' }).join('')
+        +'<div></div></div>'
+      var crsHTML=r.criteris.map(function(c){
+        var nvCells=NIVELLS_RUBRICA.map(function(nv){
+          return '<div style="font-size:11px;color:var(--txt2);padding:4px 6px;background:var(--bg4);border-radius:6px;min-height:30px">'+(c.nivells[nv.id]||'<span style="opacity:0.3">—</span>')+'</div>'
+        }).join('')
+        return '<div style="display:grid;grid-template-columns:160px repeat(4,1fr) 36px;gap:8px;align-items:start;margin-bottom:6px">'
+          +'<div style="font-size:13px;font-weight:500;padding-top:4px">'+c.nom+'</div>'
+          +nvCells
+          +'<button class="btn-icon" onclick="eliminarCriteri(\''+r.id+'\',\''+c.id+'\')"><i class="ti ti-x"></i></button>'
+          +'</div>'
+      }).join('')
+      return '<div class="card" style="margin-bottom:12px">'
+        +'<div class="rubrica-header"><div class="rubrica-nom"><i class="ti ti-list-check" style="color:var(--acc);margin-right:8px"></i>'+r.nom+'</div>'
+        +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+        +'<button class="btn btn-acc" onclick="aplicarRubrica(\''+r.id+'\')"><i class="ti ti-calculator"></i> Aplicar</button>'
+        +'<button class="btn" onclick="afegirCriteri(\''+r.id+'\')"><i class="ti ti-plus"></i> Criteri</button>'
+        +'<button class="btn-icon" onclick="eliminarRubrica(\''+r.id+'\')"><i class="ti ti-trash"></i></button>'
+        +'</div></div>'
+        +(r.criteris.length===0?'<p style="font-size:13px;color:var(--txt3)">Sense criteris. Afegeix-ne amb <strong>+ Criteri</strong>.</p>'
+          :caps+crsHTML)
+        +'</div>'
+    }).join('')
+    main.innerHTML='<div class="page-header"><div><h1 class="page-title">Rúbriques</h1><p class="page-sub">Banc de rúbriques d\'avaluació</p></div>'
+      +'<button class="btn btn-acc" onclick="novaRubrica()"><i class="ti ti-plus"></i> Nova rúbrica</button></div>'
+      +(rubriques.length===0?'<div class="card"><p class="empty">No hi ha rúbriques.<br>Crea-ne una amb <strong>Nova rúbrica</strong>.</p></div>':rubHTML)
+  }
+ 
+  // ── CONFIG NOTES ──
+  else if (id==='confignotes') {
+    var cfg=configNotes
+    var tipusHTML=['simple','ponderada'].map(function(v){
+      var t=v==='simple'?'Mitjana simple':'Mitjana ponderada'
+      var d=v==='simple'?'Totes les proves pesen igual':'Cada prova té un pes configurable'
+      return '<button onclick="setConfigNotes(\'tipusMitjana\',\''+v+'\')" class="toggle-btn '+(cfg.tipusMitjana===v?'on':'')+'" style="flex-direction:column;align-items:flex-start;padding:10px 14px;width:100%">'
+        +'<span style="font-weight:500">'+t+'</span><span style="font-size:11px;opacity:0.7;margin-top:2px">'+d+'</span></button>'
+    }).join('')
+    var arrodHTML=[{v:'decimal1',t:'6,5 (1 decimal)'},{v:'mig',t:'0,5 (ex: 6→6,5)'},{v:'enter',t:'Enter (ex: 7)'}].map(function(o){
+      return '<button onclick="setConfigNotes(\'arrodoniment\',\''+o.v+'\')" class="toggle-btn '+(cfg.arrodoniment===o.v?'on':'')+'" >'+o.t+'</button>'
+    }).join('')
+    var provesHTML=''
+    if (!grupAct||provesAct.length===0) {
+      provesHTML='<p class="empty">No hi ha proves per a '+assignaturaAct+'.<br>Ves a <strong>Qualificacions</strong>.</p>'
+    } else {
+      provesHTML=provesAct.map(function(p){
+        return '<div class="config-row">'
+          +'<div><div class="config-label">'+p.nom+'</div>'
+          +(cfg.notaMinima?'<label style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:var(--txt3);cursor:pointer">'
+            +'<input type="checkbox" '+(p.teMinima?'checked':'')+' onchange="setNotaMinimaProva(\''+p.id+'\',this.checked)" style="accent-color:var(--red)"/> Nota mínima obligatòria</label>':'')
+          +'</div>'
+          +(cfg.tipusMitjana==='ponderada'?'<div style="display:flex;align-items:center;gap:8px"><span style="font-size:12px;color:var(--txt3)">Pes:</span>'
+            +'<input type="number" class="inp-num" min="0.1" max="10" step="0.1" value="'+(p.pes||1)+'" onchange="setPesProva(\''+p.id+'\',this.value)"/></div>':'')
+          +'</div>'
+      }).join('')
+      if (cfg.tipusMitjana==='ponderada') {
+        var totalPes=provesAct.reduce(function(s,p){ return s+(parseFloat(p.pes)||1) },0)
+        provesHTML+='<div style="padding-top:10px;margin-top:4px;border-top:1px solid rgba(255,255,255,0.06);font-size:12px;color:var(--txt3)">Total pesos: <strong style="color:var(--acc)">'+totalPes.toFixed(1)+'</strong></div>'
+      }
+    }
+    main.innerHTML='<div class="page-header"><div><h1 class="page-title">Configuració de notes</h1><p class="page-sub">Com es calculen les mitjanes · '+gNom+'</p></div>'
+      +'<button class="btn btn-acc" onclick="ss(\'confignotes\',configNotes);alert(\'Configuració desada!\')"><i class="ti ti-device-floppy"></i> Desar</button></div>'
+      +'<div class="two-col" style="align-items:start">'
+      +'<div class="card"><div style="font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px">Tipus de mitjana</div>'
+      +'<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px">'+tipusHTML+'</div>'
+      +'<div style="font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px">Arrodoniment</div>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">'+arrodHTML+'</div>'
+      +'<div style="font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px">Nota mínima obligatòria</div>'
+      +'<div class="config-row"><div><div class="config-label">Activar nota mínima per prova</div><div class="config-desc">Si no s\'arriba al mínim, la nota final és la nota d\'aquella prova</div></div>'
+      +'<button onclick="setConfigNotes(\'notaMinima\','+(!cfg.notaMinima)+')" class="toggle-btn '+(cfg.notaMinima?'on':'')+'">'+(cfg.notaMinima?'<i class="ti ti-check"></i> Activat':'Desactivat')+'</button></div>'
+      +(cfg.notaMinima?'<div class="config-row"><div class="config-label">Nota mínima per defecte</div>'
+        +'<input type="number" class="inp-num" min="1" max="9" step="0.5" value="'+cfg.notaMinimaVal+'" onchange="setConfigNotes(\'notaMinimaVal\',parseFloat(this.value))"/></div>':'')
+      +'</div>'
+      +'<div class="card"><div style="font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px">Pesos per prova · '+assignaturaAct+'</div>'
+      +provesHTML
+      +'<div style="margin-top:16px;background:rgba(79,142,247,0.08);border:1px solid rgba(79,142,247,0.2);border-radius:10px;padding:14px;font-size:12px;color:var(--txt2)">'
+      +'<strong style="color:var(--acc)">Configuració actual:</strong><br/>'
+      +'Tipus: <strong>'+(cfg.tipusMitjana==='simple'?'Mitjana simple':'Mitjana ponderada')+'</strong><br/>'
+      +'Arrodoniment: <strong>'+({decimal1:'1 decimal',mig:'Múltiple de 0,5',enter:'Enter'}[cfg.arrodoniment])+'</strong><br/>'
+      +'Nota mínima: <strong>'+(cfg.notaMinima?'Sí ('+cfg.notaMinimaVal+')':'No')+'</strong>'
+      +'</div></div></div>'
+  }
+ 
+  // ── INFORMES ──
+  else if (id==='informes') {
+    var tipusOpts=[
+      {v:'grup',       i:'ti-users',          t:'Tot el grup'},
+      {v:'alumne',     i:'ti-user',           t:'Alumne individual'},
+      {v:'assistencia',i:'ti-calendar-check', t:'Assistència'},
+      {v:'conducta',   i:'ti-mood-smile',     t:'Conducta'},
+    ]
+    var tipusBtns=tipusOpts.map(function(o){
+      var actiu=informeConfig.tipus===o.v
+      return '<button onclick="selTipus(\''+o.v+'\')" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;border:1px solid '+(actiu?'var(--acc)':'rgba(255,255,255,0.08)')+';background:'+(actiu?'rgba(79,142,247,0.15)':'var(--bg3)')+';color:'+(actiu?'var(--acc)':'var(--txt2)')+';font-family:Sora,sans-serif;font-size:13px;cursor:pointer"><i class="ti '+o.i+'"></i> '+o.t+'</button>'
+    }).join('')
+    var alumneSelHTML=informeConfig.tipus==='alumne'
+      ?'<div style="margin-top:14px"><div style="font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Alumne</div>'
+        +'<select class="sel" style="width:100%" onchange="informeConfig.alumneId=this.value"><option value="">— Selecciona alumne —</option>'
+        +alumnes.map(function(a){ return '<option value="'+a.id+'">'+a.cognom+', '+a.nom+'</option>' }).join('')
+        +'</select></div>':''
+    var tipusTxt={grup:'Informe del grup',alumne:'Informe individual',assistencia:"Informe d'assistència",conducta:'Informe de conducta'}
+    main.innerHTML='<div class="page-header"><div><h1 class="page-title">Generar informe</h1><p class="page-sub">Crea i descarrega informes en PDF · '+gNom+'</p></div></div>'
+      +'<div class="two-col" style="align-items:start">'
+      +'<div class="card"><div class="card-title">Configuració</div><div style="display:flex;flex-direction:column;gap:16px">'
+      +'<div><div style="font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Tipus d\'informe</div>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+tipusBtns+'</div>'+alumneSelHTML+'</div>'
+      +'<div><div style="font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Trimestre</div>'
+      +'<select class="sel" style="width:100%" onchange="informeConfig.trimestre=this.value">'
+      +['T1','T2','T3','Curs complet'].map(function(t){ return '<option '+(informeConfig.trimestre===t?'selected':'')+'>'+t+'</option>' }).join('')
+      +'</select></div>'
+      +'<div><div style="font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Contingut</div>'
+      +'<div style="display:flex;flex-direction:column;gap:8px">'
+      +'<label class="check-label"><input type="checkbox" '+(informeConfig.inclouNotes?'checked':'')+' onchange="informeConfig.inclouNotes=this.checked" style="accent-color:var(--acc)"/> Qualificacions</label>'
+      +'<label class="check-label"><input type="checkbox" '+(informeConfig.inclouAssistencia?'checked':'')+' onchange="informeConfig.inclouAssistencia=this.checked" style="accent-color:var(--acc)"/> Assistència</label>'
+      +'<label class="check-label"><input type="checkbox" '+(informeConfig.inclouConducta?'checked':'')+' onchange="informeConfig.inclouConducta=this.checked" style="accent-color:var(--acc)"/> Conducta</label>'
+      +'</div></div>'
+      +'<button class="btn btn-acc" onclick="generarPDF()" style="padding:12px;justify-content:center;font-size:14px"><i class="ti ti-file-download"></i> Generar i descarregar PDF</button>'
+      +'</div></div>'
+      +'<div class="card"><div class="card-title">Previsualització</div>'
+      +'<div style="background:var(--bg3);border-radius:10px;padding:20px;font-size:13px;color:var(--txt2);line-height:2">'
+      +'<div style="color:var(--txt);font-weight:600;font-size:15px;margin-bottom:12px">🎓 Aula360 · Flor de Maig</div>'
+      +'<div><strong style="color:var(--txt)">Grup:</strong> '+gNom+'</div>'
+      +'<div><strong style="color:var(--txt)">Tipus:</strong> '+tipusTxt[informeConfig.tipus]+'</div>'
+      +'<div><strong style="color:var(--txt)">Trimestre:</strong> '+informeConfig.trimestre+'</div>'
+      +'<div><strong style="color:var(--txt)">Data:</strong> '+new Date().toLocaleDateString('ca-ES')+'</div>'
+      +'<div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.06)">'
+      +'<strong style="color:var(--txt)">Contingut:</strong><br/>'
+      +(informeConfig.inclouNotes?'✓ Qualificacions<br/>':'')
+      +(informeConfig.inclouAssistencia?'✓ Assistència<br/>':'')
+      +(informeConfig.inclouConducta?'✓ Conducta<br/>':'')
+      +'</div></div></div></div>'
+  }
+}
+ 
+// ═══ GENERAR PDF ══════════════════════════════════════════
+function generarPDF() {
+  if (!grupAct) return alert('Primer selecciona un grup.')
+  if (alumnes.length===0) return alert('No hi ha alumnes en aquest grup.')
+  if (informeConfig.tipus==='alumne'&&!informeConfig.alumneId) return alert("Selecciona un alumne per a l'informe individual.")
+  var jsPDF=window.jspdf.jsPDF
+  var doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'})
+  var W=210,M=14
+  var BLAU=[79,142,247],FOSC=[15,17,23],GRIS=[100,110,130],BLANC=[255,255,255]
+  var VERD=[34,197,94],VERMELL=[239,68,68],TARONJA=[245,158,11]
+  function cap(titol,sub){
+    doc.setFillColor.apply(doc,FOSC);doc.rect(0,0,W,36,'F')
+    doc.setFillColor.apply(doc,BLAU);doc.rect(0,0,4,36,'F')
+    doc.setTextColor.apply(doc,BLANC);doc.setFont('helvetica','bold');doc.setFontSize(16)
+    doc.text('Aula360 · Flor de Maig',M+4,14)
+    doc.setFontSize(10);doc.setFont('helvetica','normal');doc.setTextColor.apply(doc,BLAU)
+    doc.text(titol,M+4,22);doc.setTextColor(150,160,180);doc.text(sub,M+4,29)
+    doc.text(new Date().toLocaleDateString('ca-ES'),W-M-4,22,{align:'right'})
+    doc.text(informeConfig.trimestre,W-M-4,29,{align:'right'})
+  }
+  function peu(){
+    var total=doc.getNumberOfPages()
+    for(var i=1;i<=total;i++){
+      doc.setPage(i);doc.setDrawColor(50,60,80);doc.line(M,284,W-M,284)
+      doc.setFontSize(8);doc.setTextColor.apply(doc,GRIS)
+      doc.text('Aula360 · Flor de Maig · '+new Date().toLocaleDateString('ca-ES'),M,289)
+      doc.text('Pàgina '+i+' de '+total,W-M,289,{align:'right'})
+    }
+  }
+  function colorN(n){
+    if(n===undefined||n===null||n==='') return [80,90,110]
+    if(n>=9) return VERD;if(n>=7) return BLAU;if(n>=5) return TARONJA;return VERMELL
+  }
+  var tStyle={
+    styles:{fontSize:8.5,cellPadding:3,textColor:[200,210,230],fillColor:[22,27,39],lineColor:[40,50,70],lineWidth:0.1},
+    headStyles:{fillColor:[25,32,50],textColor:BLANC,fontStyle:'bold',fontSize:8},
+    alternateRowStyles:{fillColor:[18,22,33]},
+    margin:{left:M,right:M}
+  }
+  if(informeConfig.tipus==='grup'){
+    cap('Informe del grup · '+grupAct.nom,'Resum complet');var y=44
+    if(informeConfig.inclouNotes){
+      for(var ai=0;ai<ASSIGNATURES.length;ai++){
+        var asig=ASSIGNATURES[ai]
+        var notes=sl('notes_'+grupAct.id+'_'+asig)||{}
+        var proves=sl('proves_'+grupAct.id+'_'+asig)||[]
+        if(!proves.length) continue
+        if(y>240){doc.addPage();cap('Informe del grup · '+grupAct.nom,asig);y=44}
+        doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor.apply(doc,BLAU);doc.text(asig,M,y);y+=6
+        var head=[['Alumne'].concat(proves.map(function(p){return p.nom.length>12?p.nom.substring(0,11)+'…':p.nom})).concat(['Mitjana'])]
+        var body=alumnes.map(function(a){var vals=proves.map(function(p){return notes[a.id+'_'+p.id]});var m=calcMitjana(vals,proves);return [a.cognom+', '+a.nom].concat(vals.map(function(n){return fmtN(n)})).concat([fmtN(m)])})
+        doc.autoTable(Object.assign({},tStyle,{startY:y,head:head,body:body,didParseCell:function(d){if(d.section==='body'&&d.column.index>0){var v=parseFloat(d.cell.raw&&d.cell.raw.toString().replace(',','.'));if(!isNaN(v))d.cell.styles.textColor=colorN(v);if(d.column.index===proves.length+1)d.cell.styles.fontStyle='bold'}}}))
+        y=doc.lastAutoTable.finalY+10
+      }
+    }
+    if(informeConfig.inclouAssistencia){
+      if(y>240){doc.addPage();cap('Informe del grup · '+grupAct.nom,'Assistència');y=44}
+      doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor.apply(doc,BLAU);doc.text('Assistència',M,y);y+=6
+      var keys=Object.keys(localStorage).filter(function(k){return k.startsWith(K+'assist_'+grupAct.id+'_')})
+      var res={};alumnes.forEach(function(a){res[a.id]={present:0,absent:0,retard:0,justificat:0,total:0}})
+      keys.forEach(function(k){var r=JSON.parse(localStorage.getItem(k))||{};Object.keys(r).forEach(function(aid){if(res[aid]){res[aid][r[aid]]=(res[aid][r[aid]]||0)+1;res[aid].total++}})})
+      doc.autoTable(Object.assign({},tStyle,{startY:y,head:[['Alumne','Present','Absent','Retard','Justificat','% Assist.']],body:alumnes.map(function(a){var r=res[a.id]||{};var tot=r.total||0;var pct=tot?Math.round(r.present/tot*100):100;return[a.cognom+', '+a.nom,r.present||0,r.absent||0,r.retard||0,r.justificat||0,pct+'%']}),didParseCell:function(d){if(d.section==='body'&&d.column.index===5){var n=parseInt(d.cell.raw);d.cell.styles.textColor=n>=95?VERD:n>=85?TARONJA:VERMELL;d.cell.styles.fontStyle='bold'}}}))
+      y=doc.lastAutoTable.finalY+10
+    }
+    if(informeConfig.inclouConducta){
+      if(y>240){doc.addPage();cap('Informe del grup · '+grupAct.nom,'Conducta');y=44}
+      var cond=sl('conducta_'+grupAct.id)||[]
+      doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor.apply(doc,BLAU);doc.text('Conducta',M,y);y+=6
+      doc.autoTable(Object.assign({},tStyle,{startY:y,head:[['Alumne','Positius','Negatius','Balanç']],body:alumnes.map(function(a){var pos=cond.filter(function(r){return r.alumneId===a.id&&r.tipus==='positiu'}).length;var neg=cond.filter(function(r){return r.alumneId===a.id&&r.tipus==='negatiu'}).length;return[a.cognom+', '+a.nom,'+'+pos,'−'+neg,(pos-neg>=0?'+':'')+(pos-neg)]}),didParseCell:function(d){if(d.section==='body'&&d.column.index===3){var n=parseInt(d.cell.raw);d.cell.styles.textColor=n>0?VERD:n<0?VERMELL:GRIS;d.cell.styles.fontStyle='bold'}}}))
+    }
+  } else if(informeConfig.tipus==='alumne'){
+    var a=alumnes.find(function(x){return x.id===informeConfig.alumneId})
+    if(!a) return alert('Selecciona un alumne.')
+    cap('Informe individual · '+a.nom+' '+a.cognom,'Grup: '+grupAct.nom);var y=44
+    doc.setFillColor(22,27,39);doc.roundedRect(M,y,W-M*2,22,3,3,'F')
+    doc.setFillColor.apply(doc,BLAU);doc.circle(M+14,y+11,8,'F')
+    doc.setTextColor.apply(doc,BLANC);doc.setFont('helvetica','bold');doc.setFontSize(12)
+    doc.text((a.nom[0]+(a.cognom[0]||'')).toUpperCase(),M+14,y+14,{align:'center'})
+    doc.text(a.nom+' '+a.cognom,M+26,y+9)
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor.apply(doc,GRIS)
+    doc.text('Naix.: '+(a.naix||'—'),M+26,y+16);doc.text('Grup: '+grupAct.nom,M+26,y+21);y+=30
+    if(informeConfig.inclouNotes){
+      doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor.apply(doc,BLAU);doc.text('Qualificacions',M,y);y+=6
+      var files=[]
+      ASSIGNATURES.forEach(function(asig){var notes=sl('notes_'+grupAct.id+'_'+asig)||{};var proves=sl('proves_'+grupAct.id+'_'+asig)||[];if(!proves.length)return;var vals=proves.map(function(p){return notes[a.id+'_'+p.id]});var m=calcMitjana(vals,proves);files.push([asig].concat(vals.map(function(n){return fmtN(n)})).concat([fmtN(m)]))})
+      if(files.length){
+        var maxP=Math.max.apply(null,files.map(function(f){return f.length-2}))
+        doc.autoTable(Object.assign({},tStyle,{startY:y,head:[['Assignatura'].concat(Array(maxP).fill(0).map(function(_,i){return 'Prova '+(i+1)})).concat(['Mitjana'])],body:files.map(function(f){while(f.length<maxP+2)f.splice(f.length-1,0,'—');return f}),didParseCell:function(d){if(d.section==='body'&&d.column.index>0){var v=parseFloat(d.cell.raw&&d.cell.raw.toString().replace(',','.'));if(!isNaN(v))d.cell.styles.textColor=colorN(v);if(d.column.index===maxP+1)d.cell.styles.fontStyle='bold'}}}))
+        y=doc.lastAutoTable.finalY+10
+      }
+    }
+    if(informeConfig.inclouConducta){
+      var cond2=(sl('conducta_'+grupAct.id)||[]).filter(function(r){return r.alumneId===a.id})
+      if(cond2.length){
+        if(y>240){doc.addPage();cap(a.nom+' '+a.cognom,'Conducta');y=44}
+        doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor.apply(doc,BLAU);doc.text('Conducta',M,y);y+=6
+        doc.autoTable(Object.assign({},tStyle,{startY:y,head:[['Data','Tipus','Descripció']],body:cond2.map(function(r){return[r.data||'—',r.tipus==='positiu'?'Positiu':'Negatiu',r.descripcio]}),columnStyles:{0:{cellWidth:24},1:{cellWidth:22}},didParseCell:function(d){if(d.section==='body'&&d.column.index===1){d.cell.styles.textColor=d.cell.raw==='Positiu'?VERD:VERMELL;d.cell.styles.fontStyle='bold'}}}))
+      }
+    }
+  } else if(informeConfig.tipus==='assistencia'){
+    cap("Informe d'assistència · "+grupAct.nom,'Registre complet');var y=44
+    var keys2=Object.keys(localStorage).filter(function(k){return k.startsWith(K+'assist_'+grupAct.id+'_')}).sort()
+    var res2={};alumnes.forEach(function(a){res2[a.id]={present:0,absent:0,retard:0,justificat:0,total:0}})
+    keys2.forEach(function(k){var r=JSON.parse(localStorage.getItem(k))||{};Object.keys(r).forEach(function(aid){if(res2[aid]){res2[aid][r[aid]]=(res2[aid][r[aid]]||0)+1;res2[aid].total++}})})
+    doc.autoTable(Object.assign({},tStyle,{startY:y,head:[['Alumne','Present','Absent','Retard','Justificat','% Assist.']],body:alumnes.map(function(a){var r=res2[a.id]||{};var tot=r.total||0;var pct=tot?Math.round(r.present/tot*100):100;return[a.cognom+', '+a.nom,r.present||0,r.absent||0,r.retard||0,r.justificat||0,pct+'%']}),didParseCell:function(d){if(d.section==='body'&&d.column.index===5){var n=parseInt(d.cell.raw);d.cell.styles.textColor=n>=95?VERD:n>=85?TARONJA:VERMELL;d.cell.styles.fontStyle='bold'}}})  )
+    y=doc.lastAutoTable.finalY+14
+    keys2.forEach(function(k){
+      if(y>250){doc.addPage();cap("Informe d'assistència · "+grupAct.nom,'Detall');y=44}
+      var data=k.replace(K+'assist_'+grupAct.id+'_','')
+      var r=JSON.parse(localStorage.getItem(k))||{}
+      var files2=alumnes.filter(function(a){return r[a.id]&&r[a.id]!=='present'}).map(function(a){return[a.cognom+', '+a.nom,{absent:'Absent',retard:'Retard',justificat:'Justificat'}[r[a.id]]||r[a.id]]})
+      if(!files2.length) return
+      doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor.apply(doc,GRIS);doc.text(data,M,y);y+=4
+      doc.autoTable(Object.assign({},tStyle,{startY:y,head:[['Alumne','Estat']],body:files2,columnStyles:{1:{cellWidth:30}},didParseCell:function(d){if(d.section==='body'&&d.column.index===1){d.cell.styles.textColor=d.cell.raw==='Absent'?VERMELL:d.cell.raw==='Retard'?TARONJA:BLAU}}}))
+      y=doc.lastAutoTable.finalY+8
+    })
+  } else if(informeConfig.tipus==='conducta'){
+    cap('Informe de conducta · '+grupAct.nom,'Registre complet');var y=44
+    var cond3=sl('conducta_'+grupAct.id)||[]
+    doc.autoTable(Object.assign({},tStyle,{startY:y,head:[['Alumne','Positius','Negatius','Balanç']],body:alumnes.map(function(a){var pos=cond3.filter(function(r){return r.alumneId===a.id&&r.tipus==='positiu'}).length;var neg=cond3.filter(function(r){return r.alumneId===a.id&&r.tipus==='negatiu'}).length;return[a.cognom+', '+a.nom,'+'+pos,'−'+neg,(pos-neg>=0?'+':'')+(pos-neg)]}),didParseCell:function(d){if(d.section==='body'&&d.column.index===3){var n=parseInt(d.cell.raw);d.cell.styles.textColor=n>0?VERD:n<0?VERMELL:GRIS;d.cell.styles.fontStyle='bold'}}})  )
+    if(cond3.length){
+      y=doc.lastAutoTable.finalY+14
+      doc.autoTable(Object.assign({},tStyle,{startY:y,head:[['Data','Alumne','Tipus','Descripció']],body:cond3.map(function(r){return[r.data||'—',r.alumneNom,r.tipus==='positiu'?'Positiu':'Negatiu',r.descripcio]}),columnStyles:{0:{cellWidth:22},2:{cellWidth:22}},didParseCell:function(d){if(d.section==='body'&&d.column.index===2){d.cell.styles.textColor=d.cell.raw==='Positiu'?VERD:VERMELL;d.cell.styles.fontStyle='bold'}}})  )
+    }
+  }
+  peu()
+  var nomF={grup:'informe_grup',alumne:'informe_alumne',assistencia:'informe_assistencia',conducta:'informe_conducta'}[informeConfig.tipus]
+  doc.save(nomF+'_'+grupAct.nom.replace(/\s+/g,'_')+'_'+informeConfig.trimestre+'.pdf')
+}
+ 
+// ═══ EXPORTAR CSV ═════════════════════════════════════════
+function exportarCSV() {
+  if(!grupAct||alumnes.length===0) return alert('No hi ha dades per exportar.')
+  var csv='Nom,Cognom,Data Naix.\n'
+  alumnes.forEach(function(a){csv+='"'+a.nom+'","'+a.cognom+'","'+(a.naix||'')+'"\n'})
+  var blob=new Blob([csv],{type:'text/csv;charset=utf-8;'})
+  var url=URL.createObjectURL(blob)
+  var el=document.createElement('a');el.href=url;el.download='alumnes_'+grupAct.nom+'.csv';el.click()
+  URL.revokeObjectURL(url)
+}
+ 
+// ═══ ARRENCADA ════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded',function(){
+  if(recuperarSessio()) iniciarApp()
+})
+</script>
+</body>
+</html>
